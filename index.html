@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="RR Liquidation">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   <title>RR Liquidation Tracker — Rush Royalties LLC</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -52,13 +52,76 @@
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
               <path d="M10 13V4m0 0L6.5 7.5M10 4l3.5 3.5M3.5 14v1.5A1.5 1.5 0 005 17h10a1.5 1.5 0 001.5-1.5V14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>Import CSV</span>
+            <span class="btn-label-hide-xs">Import CSV</span>
           </button>
+
+          <div class="menu-wrap">
+            <button
+              type="button"
+              class="btn btn-icon-header"
+              id="menuToggleBtn"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="headerMenu"
+              aria-label="More options"
+              title="Sync & Options"
+            >
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+                <circle cx="10" cy="4.2" r="1.6" fill="currentColor"/>
+                <circle cx="10" cy="10" r="1.6" fill="currentColor"/>
+                <circle cx="10" cy="15.8" r="1.6" fill="currentColor"/>
+              </svg>
+            </button>
+            <div class="header-menu hidden" id="headerMenu" role="menu">
+              <button type="button" class="menu-item" role="menuitem" id="menuSyncNowBtn">
+                <span>Sync Now</span>
+                <span class="menu-badge" id="menuSyncModeBadge">Off</span>
+              </button>
+              <button type="button" class="menu-item" role="menuitem" id="menuSyncSettingsBtn">
+                <span>Sync Settings…</span>
+              </button>
+              <div class="menu-divider" role="separator"></div>
+              <button type="button" class="menu-item" role="menuitem" id="menuImportCsvBtn">
+                <span>Import CSV</span>
+              </button>
+              <button type="button" class="menu-item" role="menuitem" id="menuExportCsvBtn">
+                <span>Export CSV</span>
+              </button>
+              <div class="menu-divider" role="separator"></div>
+              <button type="button" class="menu-item menu-item-danger" role="menuitem" id="menuClearAllBtn">
+                <span>Clear Local Data</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
 
     <main class="main-content">
+      <!-- Live Sync Status Strip -->
+      <section class="sync-strip" aria-label="Google Sheet sync status">
+        <div class="sync-status-group">
+          <span class="sync-dot sync-dot-idle" id="syncDot" aria-hidden="true"></span>
+          <div class="sync-text-group">
+            <span class="sync-title" id="syncStatusLabel">Offline cache only</span>
+            <span class="sync-meta" id="lastSyncedLabel">Configure Google Sheet sync in ⋮ Settings</span>
+          </div>
+        </div>
+        <div class="sync-actions">
+          <button type="button" class="btn btn-sync-now" id="syncNowBtn">
+            <svg class="sync-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+              <path d="M16.5 10a6.5 6.5 0 11-1.9-4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16.5 3.5V7H13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="syncNowLabel">Sync Now</span>
+          </button>
+          <button type="button" class="btn btn-sync-config" id="openSyncSettingsBtn">Settings</button>
+        </div>
+      </section>
+
+      <!-- Clickable Summary Stat Cards -->
+      <section class="stats-grid" id="statsGrid" aria-label="Supplier status summary filters"></section>
+
       <!-- Search & Filter Controls -->
       <section class="controls-panel" aria-label="Search and filter suppliers">
         <div class="search-wrap">
@@ -70,7 +133,7 @@
             type="search"
             id="searchInput"
             class="search-input"
-            placeholder="Search supplier, address, town, or notes..."
+            placeholder="Search supplier, address, town, status, or notes..."
             autocomplete="off"
           >
           <button
@@ -80,6 +143,8 @@
             aria-label="Clear search"
           >&times;</button>
         </div>
+
+        <div class="status-pills-wrap" id="statusPillsBar" role="group" aria-label="Filter by status"></div>
 
         <div class="filters-row">
           <div class="town-select-wrap">
@@ -135,16 +200,21 @@
         </div>
         <h1 class="empty-title">No suppliers loaded yet</h1>
         <p class="empty-copy">
-          Import <code>central_pa_liquidation_suppliers.csv</code> to start tracking Central PA wholesale liquidation suppliers on this device. All toggles and notes stay saved locally and work offline.
+          Connect your Google Sheet in <strong>Sync Settings</strong> or import <code>central_pa_liquidation_suppliers_updated_2026-12-28.csv</code> to load Central PA suppliers. All changes cache locally for offline use.
         </p>
-        <button type="button" class="btn btn-gold btn-lg" id="emptyImportBtn">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
-            <path d="M10 13V4m0 0L6.5 7.5M10 4l3.5 3.5M3.5 14v1.5A1.5 1.5 0 005 17h10a1.5 1.5 0 001.5-1.5V14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Import CSV</span>
-        </button>
+        <div class="empty-cta-row">
+          <button type="button" class="btn btn-gold btn-lg" id="emptyImportBtn">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M10 13V4m0 0L6.5 7.5M10 4l3.5 3.5M3.5 14v1.5A1.5 1.5 0 005 17h10a1.5 1.5 0 001.5-1.5V14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Import CSV</span>
+          </button>
+          <button type="button" class="btn btn-outline-light btn-lg" id="emptySyncBtn">
+            <span>Connect Google Sheet</span>
+          </button>
+        </div>
         <p class="empty-hint">
-          Expected columns: <code>name, address, phone, website, rating, directions_url</code>
+          Supports Sheet columns: <code>name, address, phone, website, rating, directions_url, status, call_date, sells_pallets_to_resellers, provides_manifests, minimum_order, hours, call_notes</code>
         </p>
       </section>
 
@@ -157,13 +227,81 @@
           </svg>
         </div>
         <h2 class="empty-title">No matching suppliers</h2>
-        <p class="empty-copy">Try adjusting your search term, town, or manifest/inspection filters.</p>
+        <p class="empty-copy">Try adjusting your search term, status card/pill, town, or manifest/inspection filters.</p>
         <button type="button" class="btn btn-outline-light" id="noMatchesResetBtn">Reset Filters</button>
       </section>
 
       <!-- Supplier Cards Grid -->
       <section class="cards-grid" id="suppliersGrid" aria-label="Suppliers list"></section>
     </main>
+
+    <!-- Sync Settings Modal -->
+    <div class="modal-backdrop hidden" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="modal-sheet modal-sheet-wide">
+        <div class="modal-header-row">
+          <h2 id="syncModalTitle">Google Sheet Sync Settings</h2>
+          <button type="button" class="modal-close-btn" id="syncModalCloseBtn" aria-label="Close settings">&times;</button>
+        </div>
+        <p class="modal-note">
+          URLs are saved <strong>only on this device</strong> (<code>localStorage</code>) and are never committed to the public GitHub repo.
+        </p>
+
+        <form id="syncSettingsForm" class="sync-form">
+          <div class="form-field">
+            <label class="form-label" for="sheetCsvUrlInput">Published CSV URL <span class="label-opt">(Read-Only Auto-Sync)</span></label>
+            <input
+              type="url"
+              id="sheetCsvUrlInput"
+              class="form-input"
+              placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <span class="form-help">Google Sheets → File → Share → Publish to web → CSV.</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="appsScriptUrlInput">Apps Script Web App URL <span class="label-opt">(Optional Two-Way Sync)</span></label>
+            <input
+              type="url"
+              id="appsScriptUrlInput"
+              class="form-input"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <span class="form-help">When set, edits in the app write back to the Google Sheet. Takes priority over CSV URL for pulls.</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="appsScriptKeyInput">Optional API Key <span class="label-opt">(if set in Script Properties)</span></label>
+            <input
+              type="password"
+              id="appsScriptKeyInput"
+              class="form-input"
+              placeholder="Leave blank unless API_KEY is set in Code.gs"
+              autocomplete="off"
+            >
+          </div>
+
+          <label class="toggle-check-card form-checkbox">
+            <input type="checkbox" id="autoSyncOnOpenInput" checked>
+            <span>Auto-sync on app open when online</span>
+          </label>
+
+          <p class="sync-test-result hidden" id="syncTestResult" role="status"></p>
+
+          <div class="sync-modal-actions">
+            <button type="button" class="btn btn-white-outline" id="testSyncBtn">Test Connection</button>
+            <button type="submit" class="btn btn-gold">Save &amp; Sync</button>
+          </div>
+
+          <div class="sync-modal-footer">
+            <button type="button" class="text-action-btn text-action-dark" id="clearSyncSettingsBtn">Clear sync URLs from this device</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Confirm Modal -->
     <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
